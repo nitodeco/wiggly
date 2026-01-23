@@ -1,0 +1,28 @@
+pub const CLI_ABOUT: &str = "Prevent screen savers by wiggling your mouse";
+
+pub const ERROR_PERMISSION_DENIED: &str = "Permission denied";
+pub const ERROR_PERMISSION_DENIED_TITLE: &str = "Error: Permission Denied";
+pub const ERROR_PERMISSION_DENIED_DESCRIPTION: &str =
+    "wiggly needs accessibility permissions to move your mouse.";
+
+#[cfg(target_os = "macos")]
+pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[
+    "To grant permission on macOS:",
+    "  1. Open System Settings > Privacy & Security > Accessibility",
+    "  2. Click the + button and add your terminal app",
+    "  3. Restart your terminal and run wiggly again",
+];
+
+#[cfg(target_os = "linux")]
+pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[
+    "On Linux (X11), make sure libxdo is installed:",
+    "  Ubuntu/Debian: sudo apt install libxdo-dev",
+    "  Fedora: sudo dnf install libxdo-devel",
+];
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[];
+
+pub const UI_TITLE: &str = "~ wiggly ~";
+pub const UI_QUIT_INSTRUCTION: &str = "Press 'q' to quit";
+pub const UI_STATUS_WIGGLING: &str = "Wiggling your mouse...";

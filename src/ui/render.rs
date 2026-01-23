@@ -1,17 +1,18 @@
 use ratatui::{
+    Frame,
     layout::{Alignment, Constraint, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Text},
     widgets::Paragraph,
-    Frame,
 };
 
-use super::mascot::{frame_index_from_angle, FRAMES};
+use super::mascot::{FRAMES, frame_index_from_angle};
+use crate::strings::{UI_QUIT_INSTRUCTION, UI_STATUS_WIGGLING, UI_TITLE};
 
 pub fn render(frame: &mut Frame, angle: f64) {
     let [title_area, mascot_area, footer_area] = split_layout(frame.area());
 
-    let title = Paragraph::new("~ wiggly ~")
+    let title = Paragraph::new(UI_TITLE)
         .style(
             Style::default()
                 .fg(Color::Magenta)
@@ -28,8 +29,8 @@ pub fn render(frame: &mut Frame, angle: f64) {
     frame.render_widget(mascot, mascot_area);
 
     let footer_lines = vec![
-        Line::from("Press 'q' to quit").style(Style::default().fg(Color::DarkGray)),
-        Line::from("Wiggling your mouse...").style(Style::default().fg(Color::Gray)),
+        Line::from(UI_QUIT_INSTRUCTION).style(Style::default().fg(Color::DarkGray)),
+        Line::from(UI_STATUS_WIGGLING).style(Style::default().fg(Color::Gray)),
     ];
     let footer = Paragraph::new(footer_lines).alignment(Alignment::Center);
     frame.render_widget(footer, footer_area);

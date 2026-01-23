@@ -1,5 +1,7 @@
 use enigo::{Coordinate, Enigo, Mouse, Settings};
 
+use crate::strings::ERROR_PERMISSION_DENIED;
+
 #[derive(Debug)]
 pub enum MouseError {
     PermissionDenied,
@@ -9,7 +11,7 @@ pub enum MouseError {
 impl std::fmt::Display for MouseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::PermissionDenied => write!(f, "Permission denied"),
+            Self::PermissionDenied => write!(f, "{ERROR_PERMISSION_DENIED}"),
             Self::Other(msg) => write!(f, "{msg}"),
         }
     }

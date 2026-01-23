@@ -1,14 +1,19 @@
 mod app;
 mod mouse;
+mod strings;
 mod ui;
 
 use clap::Parser;
 
 use crate::mouse::MouseError;
+use crate::strings::{
+    CLI_ABOUT, ERROR_PERMISSION_DENIED_DESCRIPTION, ERROR_PERMISSION_DENIED_INSTRUCTIONS,
+    ERROR_PERMISSION_DENIED_TITLE,
+};
 
 #[derive(Parser)]
 #[command(name = "wiggly")]
-#[command(version, about = "Prevent screen savers by wiggling your mouse")]
+#[command(version, about = CLI_ABOUT)]
 struct Args {
     #[arg(short, long, default_value_t = 75.0)]
     radius: f64,
@@ -17,40 +22,20 @@ struct Args {
     speed: f64,
 }
 
-#[cfg(target_os = "macos")]
 fn print_permission_error() {
     println!();
-    println!("Error: Permission Denied");
+    println!("{ERROR_PERMISSION_DENIED_TITLE}");
     println!();
-    println!("wiggly needs accessibility permissions to move your mouse.");
+    println!("{ERROR_PERMISSION_DENIED_DESCRIPTION}");
     println!();
-    println!("To grant permission on macOS:");
-    println!("  1. Open System Settings > Privacy & Security > Accessibility");
-    println!("  2. Click the + button and add your terminal app");
-    println!("  3. Restart your terminal and run wiggly again");
-    println!();
-}
 
-#[cfg(target_os = "linux")]
-fn print_permission_error() {
-    println!();
-    println!("Error: Permission Denied");
-    println!();
-    println!("wiggly needs accessibility permissions to move your mouse.");
-    println!();
-    println!("On Linux (X11), make sure libxdo is installed:");
-    println!("  Ubuntu/Debian: sudo apt install libxdo-dev");
-    println!("  Fedora: sudo dnf install libxdo-devel");
-    println!();
-}
+    for line in ERROR_PERMISSION_DENIED_INSTRUCTIONS {
+        println!("{line}");
+    }
 
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
-fn print_permission_error() {
-    println!();
-    println!("Error: Permission Denied");
-    println!();
-    println!("wiggly needs accessibility permissions to move your mouse.");
-    println!();
+    if !ERROR_PERMISSION_DENIED_INSTRUCTIONS.is_empty() {
+        println!();
+    }
 }
 
 fn print_error(err: MouseError) {
