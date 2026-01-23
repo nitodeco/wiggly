@@ -1,0 +1,14 @@
+[package]
+name = "wiggly"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "wiggly"
+path = "src/main.rs"
+
+[dependencies]
+enigo = "0.6.1"
+ratatui = "0.30.0"
+crossterm = "0.29.0"
+clap = { version = "4.5.54", features = ["derive"] }
