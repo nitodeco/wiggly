@@ -73,8 +73,4 @@ impl MouseController {
 
         Ok(())
     }
-
-    pub fn angle(&self) -> f64 {
-        self.angle
-    }
 }

@@ -23,6 +23,6 @@ pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[];
 
-pub const UI_TITLE: &str = "~ wiggly ~";
+pub const UI_TITLE: &str = "✿ wiggly ✿";
 pub const UI_QUIT_INSTRUCTION: &str = "Press 'q' to quit";
 pub const UI_STATUS_WIGGLING: &str = "Wiggling your mouse...";

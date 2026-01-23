@@ -2,31 +2,32 @@ use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Layout, Rect},
     style::{Color, Modifier, Style},
-    text::{Line, Text},
-    widgets::Paragraph,
+    text::Line,
+    widgets::{Block, BorderType, Borders, Paragraph},
 };
 
-use super::mascot::{FRAMES, frame_index_from_angle};
+use super::colors::BORDER_GRAY;
 use crate::strings::{UI_QUIT_INSTRUCTION, UI_STATUS_WIGGLING, UI_TITLE};
 
-pub fn render(frame: &mut Frame, angle: f64) {
-    let [title_area, mascot_area, footer_area] = split_layout(frame.area());
+pub fn render(frame: &mut Frame) {
+    let outer_block = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(Style::default().fg(BORDER_GRAY));
+
+    let inner_area = outer_block.inner(frame.area());
+    frame.render_widget(outer_block, frame.area());
+
+    let [title_area, _, footer_area] = split_layout(inner_area);
 
     let title = Paragraph::new(UI_TITLE)
         .style(
             Style::default()
-                .fg(Color::Magenta)
+                .fg(Color::White)
                 .add_modifier(Modifier::BOLD),
         )
         .alignment(Alignment::Center);
     frame.render_widget(title, title_area);
-
-    let mascot_frame_index = frame_index_from_angle(angle);
-    let mascot_text = Text::from(FRAMES[mascot_frame_index]);
-    let mascot = Paragraph::new(mascot_text)
-        .style(Style::default().fg(Color::Yellow))
-        .alignment(Alignment::Center);
-    frame.render_widget(mascot, mascot_area);
 
     let footer_lines = vec![
         Line::from(UI_QUIT_INSTRUCTION).style(Style::default().fg(Color::DarkGray)),
@@ -39,7 +40,7 @@ pub fn render(frame: &mut Frame, angle: f64) {
 fn split_layout(area: Rect) -> [Rect; 3] {
     let chunks = Layout::vertical([
         Constraint::Length(3),
-        Constraint::Min(6),
+        Constraint::Min(12),
         Constraint::Length(2),
     ])
     .split(area);
