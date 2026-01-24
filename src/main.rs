@@ -15,11 +15,8 @@ use crate::strings::{
 #[command(name = "wiggly")]
 #[command(version, about = CLI_ABOUT)]
 struct Args {
-    #[arg(short, long, default_value_t = 75.0)]
-    radius: f64,
-
-    #[arg(short, long, default_value_t = 1.5)]
-    speed: f64,
+    #[arg(short, long, default_value_t = 75)]
+    radius: i32,
 }
 
 fn print_permission_error() {
@@ -48,7 +45,7 @@ fn print_error(err: MouseError) {
 fn main() {
     let args = Args::parse();
 
-    let mut app = match app::App::new(args.radius, args.speed) {
+    let mut app = match app::App::new(args.radius) {
         Ok(app) => app,
         Err(err) => {
             print_error(err);

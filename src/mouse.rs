@@ -36,39 +36,37 @@ fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
 }
 
 const MANUAL_MOVEMENT_THRESHOLD_IN_PX: i32 = 5;
-const GRACE_PERIOD_IN_MS: u128 = 500;
+const GRACE_PERIOD_IN_MS: u128 = 2000;
 
 pub struct MouseController {
     enigo: Enigo,
-    center_x: f64,
-    center_y: f64,
-    radius: f64,
-    speed: f64,
-    angle: f64,
+    center_x: i32,
+    center_y: i32,
+    radius: i32,
+    is_left: bool,
     expected_x: i32,
     expected_y: i32,
     created_at: Instant,
 }
 
 impl MouseController {
-    pub fn new(radius: f64, speed: f64) -> Result<Self, MouseError> {
+    pub fn new(radius: i32) -> Result<Self, MouseError> {
         let enigo = Enigo::new(&Settings::default()).map_err(convert_error)?;
         let (center_x, center_y) = enigo.location().map_err(convert_error)?;
 
         Ok(Self {
             enigo,
-            center_x: center_x as f64,
-            center_y: center_y as f64,
+            center_x,
+            center_y,
             radius,
-            speed,
-            angle: 0.0,
+            is_left: true,
             expected_x: center_x,
             expected_y: center_y,
             created_at: Instant::now(),
         })
     }
 
-    pub fn update(&mut self, delta_seconds: f64) -> Result<bool, MouseError> {
+    pub fn update(&mut self) -> Result<bool, MouseError> {
         let (current_x, current_y) = self.enigo.location().map_err(convert_error)?;
 
         let is_within_grace_period = self.created_at.elapsed().as_millis() < GRACE_PERIOD_IN_MS;
@@ -84,17 +82,14 @@ impl MouseController {
             }
         }
 
-        self.angle += self.speed * delta_seconds;
-
-        if self.angle >= std::f64::consts::TAU {
-            self.angle -= std::f64::consts::TAU;
-        }
-
-        let new_x = self.center_x + self.radius * self.angle.cos();
-        let new_y = self.center_y + self.radius * self.angle.sin();
-
-        self.expected_x = new_x as i32;
-        self.expected_y = new_y as i32;
+        let offset = if self.is_left {
+            -self.radius
+        } else {
+            self.radius
+        };
+        self.expected_x = self.center_x + offset;
+        self.expected_y = self.center_y;
+        self.is_left = !self.is_left;
 
         self.enigo
             .move_mouse(self.expected_x, self.expected_y, Coordinate::Abs)

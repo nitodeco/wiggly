@@ -6,15 +6,15 @@ use ratatui::DefaultTerminal;
 use crate::mouse::{MouseController, MouseError};
 use crate::ui;
 
-const TICK_RATE_IN_MS: u64 = 24;
+const TICK_RATE_IN_MS: u64 = 1000;
 
 pub struct App {
     mouse: MouseController,
 }
 
 impl App {
-    pub fn new(radius: f64, speed: f64) -> Result<Self, MouseError> {
-        let mouse = MouseController::new(radius, speed)?;
+    pub fn new(radius: i32) -> Result<Self, MouseError> {
+        let mouse = MouseController::new(radius)?;
 
         Ok(Self { mouse })
     }
@@ -23,28 +23,31 @@ impl App {
         let tick_rate = Duration::from_millis(TICK_RATE_IN_MS);
         let mut last_tick = Instant::now();
 
-        loop {
-            terminal
-                .draw(ui::render)
-                .map_err(|err| MouseError::Other(err.to_string()))?;
+        terminal
+            .draw(ui::render)
+            .map_err(|err| MouseError::Other(err.to_string()))?;
 
+        loop {
             let timeout = tick_rate.saturating_sub(last_tick.elapsed());
 
             if event::poll(timeout).map_err(|err| MouseError::Other(err.to_string()))? {
-                let event = event::read().map_err(|err| MouseError::Other(err.to_string()))?;
-
-                if let Event::Key(key) = event
-                    && key.kind == KeyEventKind::Press
-                    && key.code == KeyCode::Char('q')
-                {
-                    break;
+                match event::read().map_err(|err| MouseError::Other(err.to_string()))? {
+                    Event::Key(key)
+                        if key.kind == KeyEventKind::Press && key.code == KeyCode::Char('q') =>
+                    {
+                        break;
+                    }
+                    Event::Resize(_, _) => {
+                        terminal
+                            .draw(ui::render)
+                            .map_err(|err| MouseError::Other(err.to_string()))?;
+                    }
+                    _ => {}
                 }
             }
 
-            let elapsed = last_tick.elapsed();
-
-            if elapsed >= tick_rate {
-                let was_manually_moved = self.mouse.update(elapsed.as_secs_f64())?;
+            if last_tick.elapsed() >= tick_rate {
+                let was_manually_moved = self.mouse.update()?;
 
                 if was_manually_moved {
                     break;
