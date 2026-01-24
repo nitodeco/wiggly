@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.0](https://github.com/nitodeco/wiggly/compare/9cdb860b62702f8ffe318c701196c988c199ed06..1.1.0) - 2026-01-24
+#### Features
+- add windows support - ([9cdb860](https://github.com/nitodeco/wiggly/commit/9cdb860b62702f8ffe318c701196c988c199ed06)) - nitodeco
+
+- - -
+
 ## [1.0.0](https://github.com/nitodeco/wiggly/compare/b7e105fe53fd9568cbc621c59edf23382160b9a7..1.0.0) - 2026-01-24
 #### Features
 - add unit tests for pure functions - ([2d94b47](https://github.com/nitodeco/wiggly/commit/2d94b473f76e2043953629fa85bfcf537ed6277b)) - nitodeco
