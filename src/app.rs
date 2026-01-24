@@ -44,7 +44,12 @@ impl App {
             let elapsed = last_tick.elapsed();
 
             if elapsed >= tick_rate {
-                self.mouse.update(elapsed.as_secs_f64())?;
+                let was_manually_moved = self.mouse.update(elapsed.as_secs_f64())?;
+
+                if was_manually_moved {
+                    break;
+                }
+
                 last_tick = Instant::now();
             }
         }

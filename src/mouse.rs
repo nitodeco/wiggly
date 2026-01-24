@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use enigo::{Coordinate, Enigo, Mouse, Settings};
 
 use crate::strings::ERROR_PERMISSION_DENIED;
@@ -33,6 +35,9 @@ fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
     }
 }
 
+const MANUAL_MOVEMENT_THRESHOLD_IN_PX: i32 = 5;
+const GRACE_PERIOD_IN_MS: u128 = 500;
+
 pub struct MouseController {
     enigo: Enigo,
     center_x: f64,
@@ -40,6 +45,9 @@ pub struct MouseController {
     radius: f64,
     speed: f64,
     angle: f64,
+    expected_x: i32,
+    expected_y: i32,
+    created_at: Instant,
 }
 
 impl MouseController {
@@ -54,23 +62,44 @@ impl MouseController {
             radius,
             speed,
             angle: 0.0,
+            expected_x: center_x,
+            expected_y: center_y,
+            created_at: Instant::now(),
         })
     }
 
-    pub fn update(&mut self, delta_seconds: f64) -> Result<(), MouseError> {
+    pub fn update(&mut self, delta_seconds: f64) -> Result<bool, MouseError> {
+        let (current_x, current_y) = self.enigo.location().map_err(convert_error)?;
+
+        let is_within_grace_period = self.created_at.elapsed().as_millis() < GRACE_PERIOD_IN_MS;
+
+        if !is_within_grace_period {
+            let delta_x = (current_x - self.expected_x).abs();
+            let delta_y = (current_y - self.expected_y).abs();
+
+            if delta_x > MANUAL_MOVEMENT_THRESHOLD_IN_PX
+                || delta_y > MANUAL_MOVEMENT_THRESHOLD_IN_PX
+            {
+                return Ok(true);
+            }
+        }
+
         self.angle += self.speed * delta_seconds;
 
         if self.angle >= std::f64::consts::TAU {
             self.angle -= std::f64::consts::TAU;
         }
 
-        let x = self.center_x + self.radius * self.angle.cos();
-        let y = self.center_y + self.radius * self.angle.sin();
+        let new_x = self.center_x + self.radius * self.angle.cos();
+        let new_y = self.center_y + self.radius * self.angle.sin();
+
+        self.expected_x = new_x as i32;
+        self.expected_y = new_y as i32;
 
         self.enigo
-            .move_mouse(x as i32, y as i32, Coordinate::Abs)
+            .move_mouse(self.expected_x, self.expected_y, Coordinate::Abs)
             .map_err(convert_error)?;
 
-        Ok(())
+        Ok(false)
     }
 }
