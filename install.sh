@@ -24,6 +24,7 @@ set -euo pipefail
 
 REPO="nitodeco/wiggly"
 INSTALL_DIR="${HOME}/.local/bin"
+TEMP_DIR=""
 
 # Determines which binary to download based on OS and CPU architecture
 detect_platform() {
@@ -105,7 +106,7 @@ configure_path() {
 }
 
 main() {
-    local target version download_url temp_dir
+    local target version download_url
 
     # Step 1: Detect platform
     echo "Detecting platform..."
@@ -125,15 +126,15 @@ main() {
     download_url="https://github.com/${REPO}/releases/download/${version}/wiggly-${target}.tar.gz"
 
     echo "Downloading wiggly..."
-    temp_dir=$(mktemp -d)
-    trap 'rm -rf "${temp_dir}"' EXIT  # Clean up temp directory on exit
+    TEMP_DIR=$(mktemp -d)
+    trap 'rm -rf "${TEMP_DIR}"' EXIT
 
-    curl -sSL "${download_url}" | tar -xz -C "${temp_dir}"
+    curl -sSL "${download_url}" | tar -xz -C "${TEMP_DIR}"
 
     # Step 4: Install to ~/.local/bin
     echo "Installing to ${INSTALL_DIR}..."
     mkdir -p "${INSTALL_DIR}"
-    mv "${temp_dir}/wiggly" "${INSTALL_DIR}/wiggly"
+    mv "${TEMP_DIR}/wiggly" "${INSTALL_DIR}/wiggly"
     chmod +x "${INSTALL_DIR}/wiggly"
 
     # Step 5: Configure PATH if needed
