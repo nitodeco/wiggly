@@ -2,21 +2,98 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches:
+      - main
 
 permissions:
   contents: write
 
 jobs:
+  version-bump:
+    runs-on: ubuntu-latest
+
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      changelog: ${{ steps.changelog.outputs.changelog }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install cocogitto
+        run: |
+          VERSION=$(curl -s https://api.github.com/repos/cocogitto/cocogitto/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+          curl -sSL "https://github.com/cocogitto/cocogitto/releases/download/${VERSION}/cocogitto-${VERSION}-x86_64-unknown-linux-musl.tar.gz" | tar xz
+          sudo mv x86_64-unknown-linux-musl/cog /usr/local/bin/
+          rm -rf x86_64-unknown-linux-musl
+
+      - name: Check if bump is needed
+        id: check
+        run: |
+          if git describe --tags --abbrev=0 2>/dev/null; then
+            echo "has_tags=true" >> $GITHUB_OUTPUT
+            if cog bump --auto --dry-run 2>/dev/null; then
+              echo "bump_needed=true" >> $GITHUB_OUTPUT
+            else
+              echo "bump_needed=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "has_tags=false" >> $GITHUB_OUTPUT
+            echo "bump_needed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Install cargo-edit
+        if: steps.check.outputs.bump_needed == 'true'
+        run: cargo install cargo-edit
+
+      - name: Configure git
+        if: steps.check.outputs.bump_needed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump version
+        if: steps.check.outputs.bump_needed == 'true'
+        id: bump
+        run: |
+          if [ "${{ steps.check.outputs.has_tags }}" = "false" ]; then
+            cog bump --minor --skip-ci
+          else
+            cog bump --auto --skip-ci
+          fi
+          VERSION=$(git describe --tags --abbrev=0)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Extract changelog
+        if: steps.check.outputs.bump_needed == 'true'
+        id: changelog
+        run: |
+          VERSION=${{ steps.bump.outputs.version }}
+          CHANGELOG=$(cog changelog --at "$VERSION")
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Push changes
+        if: steps.check.outputs.bump_needed == 'true'
+        run: |
+          git push
+          git push origin ${{ steps.bump.outputs.version }}
+
   build:
+    needs: version-bump
+    if: needs.version-bump.outputs.version != ''
+
     strategy:
       matrix:
         include:
           - target: x86_64-apple-darwin
-            os: macos-13
+            os: macos-26
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-26
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
 
@@ -24,6 +101,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version-bump.outputs.version }}
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-latest'
@@ -52,7 +131,7 @@ jobs:
           path: wiggly-${{ matrix.target }}.tar.gz
 
   release:
-    needs: build
+    needs: [version-bump, build]
     runs-on: ubuntu-latest
 
     steps:
@@ -65,5 +144,6 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          tag_name: ${{ needs.version-bump.outputs.version }}
+          body: ${{ needs.version-bump.outputs.changelog }}
           files: artifacts/*.tar.gz

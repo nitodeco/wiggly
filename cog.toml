@@ -19,7 +19,3 @@ pre_bump_hooks = [
     "cargo clippy -- -D warnings",
     "cargo set-version {{version}}",
 ]
-post_bump_hooks = [
-    "git push",
-    "git push origin {{version}}",
-]
