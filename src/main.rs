@@ -10,14 +10,16 @@ use clap::{Parser, Subcommand};
 use crate::mouse::MouseError;
 use crate::strings::{
     CLI_ABOUT, ERROR_PERMISSION_DENIED_DESCRIPTION, ERROR_PERMISSION_DENIED_INSTRUCTIONS,
-    ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL, UPDATE_COMPLETE, UPDATE_FAILED,
-    UPDATE_STARTING,
+    ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL, UNINSTALL_COMPLETE, UNINSTALL_FAILED,
+    UNINSTALL_NOT_FOUND, UNINSTALL_STARTING, UPDATE_COMPLETE, UPDATE_FAILED, UPDATE_STARTING,
 };
 
 #[derive(Subcommand)]
 enum Commands {
     #[command(about = "Update wiggly to the latest version")]
     Update,
+    #[command(about = "Uninstall wiggly from your system")]
+    Uninstall,
 }
 
 #[derive(Parser)]
@@ -77,6 +79,38 @@ fn run_update() {
     }
 }
 
+fn run_uninstall() {
+    println!("{UNINSTALL_STARTING}");
+
+    let home_dir = match std::env::var("HOME") {
+        Ok(dir) => dir,
+        Err(_) => {
+            eprintln!("{UNINSTALL_FAILED}: Could not determine home directory");
+            std::process::exit(1);
+        }
+    };
+
+    let binary_path = std::path::PathBuf::from(&home_dir)
+        .join(".local")
+        .join("bin")
+        .join("wiggly");
+
+    if !binary_path.exists() {
+        eprintln!("{UNINSTALL_NOT_FOUND} {}", binary_path.display());
+        std::process::exit(1);
+    }
+
+    match std::fs::remove_file(&binary_path) {
+        Ok(()) => {
+            println!("{UNINSTALL_COMPLETE}");
+        }
+        Err(err) => {
+            eprintln!("{UNINSTALL_FAILED}: {err}");
+            std::process::exit(1);
+        }
+    }
+}
+
 fn run_wiggle(radius: i32) {
     let mut app = match app::App::new(radius) {
         Ok(app) => app,
@@ -107,6 +141,7 @@ fn main() {
 
     match args.command {
         Some(Commands::Update) => run_update(),
+        Some(Commands::Uninstall) => run_uninstall(),
         None => run_wiggle(args.radius),
     }
 }

@@ -32,3 +32,8 @@ pub const INSTALL_SCRIPT_URL: &str =
 pub const UPDATE_STARTING: &str = "Updating wiggly...";
 pub const UPDATE_COMPLETE: &str = "Update complete!";
 pub const UPDATE_FAILED: &str = "Update failed";
+
+pub const UNINSTALL_STARTING: &str = "Uninstalling wiggly...";
+pub const UNINSTALL_COMPLETE: &str = "wiggly has been uninstalled successfully!";
+pub const UNINSTALL_FAILED: &str = "Uninstall failed";
+pub const UNINSTALL_NOT_FOUND: &str = "wiggly binary not found at";
