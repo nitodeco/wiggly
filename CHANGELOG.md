@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.2.0](https://github.com/nitodeco/wiggly/compare/d56030c63012c28202ba6652491f7e6b6346837b..0.2.0) - 2026-01-24
+#### Features
+- add uninstall command - ([106cd53](https://github.com/nitodeco/wiggly/commit/106cd53f798bf2d46ec50a81a195ae1a19909040)) - nitodeco
+- add update command - ([cf90d07](https://github.com/nitodeco/wiggly/commit/cf90d07793d9e1211af11fe937829a71a0a2be88)) - nitodeco
+#### Bug Fixes
+- resolve unbound variable error in install script - ([d56030c](https://github.com/nitodeco/wiggly/commit/d56030c63012c28202ba6652491f7e6b6346837b)) - nitodeco
+
+- - -
+
 ## [0.1.0](https://github.com/nitodeco/wiggly/compare/8dce22d667662e87bbf4362446552ff59235ef24..0.1.0) - 2026-01-24
 #### Features
 - add install script - ([8e38461](https://github.com/nitodeco/wiggly/commit/8e384619c53c36a6af4ee0cd0527dcef0463929c)) - nitodeco
