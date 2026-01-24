@@ -3,13 +3,22 @@ mod mouse;
 mod strings;
 mod ui;
 
-use clap::Parser;
+use std::process::Command;
+
+use clap::{Parser, Subcommand};
 
 use crate::mouse::MouseError;
 use crate::strings::{
     CLI_ABOUT, ERROR_PERMISSION_DENIED_DESCRIPTION, ERROR_PERMISSION_DENIED_INSTRUCTIONS,
-    ERROR_PERMISSION_DENIED_TITLE,
+    ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL, UPDATE_COMPLETE, UPDATE_FAILED,
+    UPDATE_STARTING,
 };
+
+#[derive(Subcommand)]
+enum Commands {
+    #[command(about = "Update wiggly to the latest version")]
+    Update,
+}
 
 #[derive(Parser)]
 #[command(name = "wiggly")]
@@ -17,6 +26,9 @@ use crate::strings::{
 struct Args {
     #[arg(short, long, default_value_t = 75)]
     radius: i32,
+
+    #[command(subcommand)]
+    command: Option<Commands>,
 }
 
 fn print_permission_error() {
@@ -42,10 +54,31 @@ fn print_error(err: MouseError) {
     }
 }
 
-fn main() {
-    let args = Args::parse();
+fn run_update() {
+    println!("{UPDATE_STARTING}");
 
-    let mut app = match app::App::new(args.radius) {
+    let result = Command::new("sh")
+        .arg("-c")
+        .arg(format!("curl -sSL {INSTALL_SCRIPT_URL} | bash"))
+        .status();
+
+    match result {
+        Ok(status) if status.success() => {
+            println!("{UPDATE_COMPLETE}");
+        }
+        Ok(_) => {
+            eprintln!("{UPDATE_FAILED}");
+            std::process::exit(1);
+        }
+        Err(err) => {
+            eprintln!("{UPDATE_FAILED}: {err}");
+            std::process::exit(1);
+        }
+    }
+}
+
+fn run_wiggle(radius: i32) {
+    let mut app = match app::App::new(radius) {
         Ok(app) => app,
         Err(err) => {
             print_error(err);
@@ -66,5 +99,14 @@ fn main() {
     if let Err(err) = result {
         print_error(err);
         std::process::exit(1);
+    }
+}
+
+fn main() {
+    let args = Args::parse();
+
+    match args.command {
+        Some(Commands::Update) => run_update(),
+        None => run_wiggle(args.radius),
     }
 }

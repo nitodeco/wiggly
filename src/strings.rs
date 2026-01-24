@@ -26,3 +26,9 @@ pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[];
 pub const UI_TITLE: &str = "✿ wiggly ✿";
 pub const UI_QUIT_INSTRUCTION: &str = "Press 'q' to quit";
 pub const UI_STATUS_WIGGLING: &str = "Wiggling your mouse...";
+
+pub const INSTALL_SCRIPT_URL: &str =
+    "https://raw.githubusercontent.com/nitodeco/wiggly/main/install.sh";
+pub const UPDATE_STARTING: &str = "Updating wiggly...";
+pub const UPDATE_COMPLETE: &str = "Update complete!";
+pub const UPDATE_FAILED: &str = "Update failed";
