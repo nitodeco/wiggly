@@ -21,11 +21,18 @@ impl std::fmt::Display for MouseError {
 
 impl std::error::Error for MouseError {}
 
-fn is_permission_error(msg: &str) -> bool {
+pub fn convert_io_error<E: std::fmt::Display>(err: E) -> MouseError {
+    MouseError::Other(err.to_string())
+}
+
+pub const MANUAL_MOVEMENT_THRESHOLD_IN_PX: i32 = 5;
+pub const GRACE_PERIOD_IN_MS: u128 = 2000;
+
+pub fn is_permission_error(msg: &str) -> bool {
     msg.contains("permission")
 }
 
-fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
+pub fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
     let msg = err.to_string();
 
     if is_permission_error(&msg) {
@@ -35,12 +42,17 @@ fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
     }
 }
 
-pub fn convert_io_error<E: std::fmt::Display>(err: E) -> MouseError {
-    MouseError::Other(err.to_string())
+pub fn is_manual_movement(delta_x: i32, delta_y: i32) -> bool {
+    delta_x > MANUAL_MOVEMENT_THRESHOLD_IN_PX || delta_y > MANUAL_MOVEMENT_THRESHOLD_IN_PX
 }
 
-const MANUAL_MOVEMENT_THRESHOLD_IN_PX: i32 = 5;
-const GRACE_PERIOD_IN_MS: u128 = 2000;
+pub fn calculate_offset(should_move_left: bool, radius: i32) -> i32 {
+    if should_move_left { -radius } else { radius }
+}
+
+pub fn is_within_grace_period(elapsed_ms: u128) -> bool {
+    elapsed_ms < GRACE_PERIOD_IN_MS
+}
 
 pub struct MouseController {
     enigo: Enigo,
@@ -73,24 +85,16 @@ impl MouseController {
     pub fn update(&mut self) -> Result<bool, MouseError> {
         let (current_x, current_y) = self.enigo.location().map_err(convert_error)?;
 
-        let is_within_grace_period = self.created_at.elapsed().as_millis() < GRACE_PERIOD_IN_MS;
-
-        if !is_within_grace_period {
+        if !is_within_grace_period(self.created_at.elapsed().as_millis()) {
             let delta_x = (current_x - self.expected_x).abs();
             let delta_y = (current_y - self.expected_y).abs();
 
-            if delta_x > MANUAL_MOVEMENT_THRESHOLD_IN_PX
-                || delta_y > MANUAL_MOVEMENT_THRESHOLD_IN_PX
-            {
+            if is_manual_movement(delta_x, delta_y) {
                 return Ok(true);
             }
         }
 
-        let offset = if self.should_move_left {
-            -self.radius
-        } else {
-            self.radius
-        };
+        let offset = calculate_offset(self.should_move_left, self.radius);
         self.expected_x = self.center_x + offset;
         self.expected_y = self.center_y;
         self.should_move_left = !self.should_move_left;

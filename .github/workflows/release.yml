@@ -61,9 +61,9 @@ jobs:
         id: bump
         run: |
           if [ "${{ steps.check.outputs.has_tags }}" = "false" ]; then
-            cog bump --minor --skip-ci
+            cog bump --minor --skip-ci -H default
           else
-            cog bump --auto --skip-ci
+            cog bump --auto --skip-ci -H default
           fi
           VERSION=$(git describe --tags --abbrev=0)
           echo "version=$VERSION" >> $GITHUB_OUTPUT

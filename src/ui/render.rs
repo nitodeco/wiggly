@@ -38,7 +38,7 @@ pub fn render(frame: &mut Frame) {
     frame.render_widget(footer, footer_area);
 }
 
-fn split_layout(area: Rect) -> [Rect; 3] {
+pub fn split_layout(area: Rect) -> [Rect; 3] {
     let chunks = Layout::vertical([
         Constraint::Length(3),
         Constraint::Min(12),

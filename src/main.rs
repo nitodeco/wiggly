@@ -1,14 +1,10 @@
-mod app;
-mod mouse;
-mod strings;
-mod ui;
-
 use std::process::Command;
 
 use clap::{Parser, Subcommand};
 
-use crate::mouse::MouseError;
-use crate::strings::{
+use wiggly::app;
+use wiggly::mouse::MouseError;
+use wiggly::strings::{
     CLI_ABOUT, ERROR_PERMISSION_DENIED_DESCRIPTION, ERROR_PERMISSION_DENIED_INSTRUCTIONS,
     ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL, UNINSTALL_COMPLETE, UNINSTALL_FAILED,
     UNINSTALL_NOT_FOUND, UNINSTALL_STARTING, UPDATE_COMPLETE, UPDATE_FAILED, UPDATE_STARTING,
