@@ -6,8 +6,9 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, Paragraph},
 };
 
-use super::colors::BORDER_GRAY;
 use crate::strings::{UI_QUIT_INSTRUCTION, UI_STATUS_WIGGLING, UI_TITLE};
+
+const BORDER_GRAY: Color = Color::Rgb(100, 100, 100);
 
 pub fn render(frame: &mut Frame) {
     let outer_block = Block::default()
@@ -45,5 +46,8 @@ fn split_layout(area: Rect) -> [Rect; 3] {
     ])
     .split(area);
 
-    [chunks[0], chunks[1], chunks[2]]
+    chunks
+        .as_ref()
+        .try_into()
+        .expect("layout produces 3 chunks")
 }

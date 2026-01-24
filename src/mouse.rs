@@ -35,6 +35,10 @@ fn convert_error<E: std::fmt::Display>(err: E) -> MouseError {
     }
 }
 
+pub fn convert_io_error<E: std::fmt::Display>(err: E) -> MouseError {
+    MouseError::Other(err.to_string())
+}
+
 const MANUAL_MOVEMENT_THRESHOLD_IN_PX: i32 = 5;
 const GRACE_PERIOD_IN_MS: u128 = 2000;
 
@@ -43,7 +47,7 @@ pub struct MouseController {
     center_x: i32,
     center_y: i32,
     radius: i32,
-    is_left: bool,
+    should_move_left: bool,
     expected_x: i32,
     expected_y: i32,
     created_at: Instant,
@@ -59,7 +63,7 @@ impl MouseController {
             center_x,
             center_y,
             radius,
-            is_left: true,
+            should_move_left: true,
             expected_x: center_x,
             expected_y: center_y,
             created_at: Instant::now(),
@@ -82,14 +86,14 @@ impl MouseController {
             }
         }
 
-        let offset = if self.is_left {
+        let offset = if self.should_move_left {
             -self.radius
         } else {
             self.radius
         };
         self.expected_x = self.center_x + offset;
         self.expected_y = self.center_y;
-        self.is_left = !self.is_left;
+        self.should_move_left = !self.should_move_left;
 
         self.enigo
             .move_mouse(self.expected_x, self.expected_y, Coordinate::Abs)

@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use ratatui::DefaultTerminal;
 
-use crate::mouse::{MouseController, MouseError};
+use crate::mouse::{MouseController, MouseError, convert_io_error};
 use crate::ui;
 
 const TICK_RATE_IN_MS: u64 = 1000;
@@ -23,24 +23,20 @@ impl App {
         let tick_rate = Duration::from_millis(TICK_RATE_IN_MS);
         let mut last_tick = Instant::now();
 
-        terminal
-            .draw(ui::render)
-            .map_err(|err| MouseError::Other(err.to_string()))?;
+        terminal.draw(ui::render).map_err(convert_io_error)?;
 
         loop {
             let timeout = tick_rate.saturating_sub(last_tick.elapsed());
 
-            if event::poll(timeout).map_err(|err| MouseError::Other(err.to_string()))? {
-                match event::read().map_err(|err| MouseError::Other(err.to_string()))? {
+            if event::poll(timeout).map_err(convert_io_error)? {
+                match event::read().map_err(convert_io_error)? {
                     Event::Key(key)
                         if key.kind == KeyEventKind::Press && key.code == KeyCode::Char('q') =>
                     {
                         break;
                     }
                     Event::Resize(_, _) => {
-                        terminal
-                            .draw(ui::render)
-                            .map_err(|err| MouseError::Other(err.to_string()))?;
+                        terminal.draw(ui::render).map_err(convert_io_error)?;
                     }
                     _ => {}
                 }
