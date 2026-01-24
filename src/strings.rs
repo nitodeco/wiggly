@@ -20,7 +20,13 @@ pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[
     "  Fedora: sudo dnf install libxdo-devel",
 ];
 
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+#[cfg(target_os = "windows")]
+pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[
+    "On Windows, try running your terminal as Administrator,",
+    "or check that no other application is blocking mouse input.",
+];
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
 pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[];
 
 pub const UI_TITLE: &str = "✿ wiggly ✿";

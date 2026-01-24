@@ -8,6 +8,12 @@ Prevent screen savers and lock screens by wiggling your mouse.
 curl -sSL https://raw.githubusercontent.com/nitodeco/wiggly/main/install.sh | bash
 ```
 
+**Install with PowerShell (Windows):**
+
+```powershell
+irm https://raw.githubusercontent.com/nitodeco/wiggly/main/install.ps1 | iex
+```
+
 ## Usage
 
 ```bash
@@ -54,6 +60,10 @@ Requires `libxdo` for X11:
 
 - **Ubuntu/Debian:** `sudo apt install libxdo-dev`
 - **Fedora:** `sudo dnf install libxdo-devel`
+
+### Windows
+
+No additional dependencies are required. If you see permission errors, try running your terminal as Administrator.
 
 ## Development
 

@@ -97,6 +97,8 @@ jobs:
             os: macos-26
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
 
     runs-on: ${{ matrix.os }}
 
@@ -119,17 +121,26 @@ jobs:
       - name: Build release binary
         run: cargo build --release --target ${{ matrix.target }}
 
-      - name: Package binary
+      - name: Package binary (Unix)
+        if: runner.os != 'Windows'
         run: |
           cd target/${{ matrix.target }}/release
           tar -czf wiggly-${{ matrix.target }}.tar.gz wiggly
           mv wiggly-${{ matrix.target }}.tar.gz ../../../
 
+      - name: Package binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/${{ matrix.target }}/release/wiggly.exe -DestinationPath wiggly-${{ matrix.target }}.zip
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: wiggly-${{ matrix.target }}
-          path: wiggly-${{ matrix.target }}.tar.gz
+          path: |
+            wiggly-${{ matrix.target }}.tar.gz
+            wiggly-${{ matrix.target }}.zip
 
   release:
     needs: [version-bump, build]
@@ -147,4 +158,6 @@ jobs:
         with:
           tag_name: ${{ needs.version-bump.outputs.version }}
           body: ${{ needs.version-bump.outputs.changelog }}
-          files: artifacts/*.tar.gz
+          files: |
+            artifacts/*.tar.gz
+            artifacts/*.zip
