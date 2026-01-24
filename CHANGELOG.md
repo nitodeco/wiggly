@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.0](https://github.com/nitodeco/wiggly/compare/b7e105fe53fd9568cbc621c59edf23382160b9a7..1.0.0) - 2026-01-24
+#### Features
+- add unit tests for pure functions - ([2d94b47](https://github.com/nitodeco/wiggly/commit/2d94b473f76e2043953629fa85bfcf537ed6277b)) - nitodeco
+#### Chores
+- cleanup - ([b7e105f](https://github.com/nitodeco/wiggly/commit/b7e105fe53fd9568cbc621c59edf23382160b9a7)) - nitodeco
+
+- - -
+
 ## [0.2.0](https://github.com/nitodeco/wiggly/compare/d56030c63012c28202ba6652491f7e6b6346837b..0.2.0) - 2026-01-24
 #### Features
 - add uninstall command - ([106cd53](https://github.com/nitodeco/wiggly/commit/106cd53f798bf2d46ec50a81a195ae1a19909040)) - nitodeco
