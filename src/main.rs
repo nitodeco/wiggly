@@ -8,8 +8,9 @@ use wiggly::mouse::MouseError;
 use wiggly::strings::{
     CLI_ABOUT, CLI_TIMEOUT_HELP, ERROR_PERMISSION_DENIED_DESCRIPTION,
     ERROR_PERMISSION_DENIED_INSTRUCTIONS, ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL,
-    UNINSTALL_COMPLETE, UNINSTALL_FAILED, UNINSTALL_NOT_FOUND, UNINSTALL_STARTING, UPDATE_COMPLETE,
-    UPDATE_FAILED, UPDATE_STARTING,
+    LATEST_RELEASE_URL, UNINSTALL_COMPLETE, UNINSTALL_FAILED, UNINSTALL_NOT_FOUND,
+    UNINSTALL_STARTING, UPDATE_CHECK_FAILED, UPDATE_CHECKING, UPDATE_COMPLETE, UPDATE_FAILED,
+    UPDATE_STARTING, UPDATE_UP_TO_DATE,
 };
 
 #[derive(Subcommand)]
@@ -95,7 +96,54 @@ fn print_error(err: MouseError) {
     }
 }
 
+fn fetch_latest_version() -> Option<String> {
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg(format!("curl -sSL {LATEST_RELEASE_URL}"))
+        .output()
+        .ok()?;
+
+    if !output.status.success() {
+        return None;
+    }
+
+    let response_body = String::from_utf8_lossy(&output.stdout);
+    let tag_name_key = "\"tag_name\"";
+    let key_index = response_body.find(tag_name_key)?;
+    let after_key = &response_body[key_index + tag_name_key.len()..];
+    let first_quote_index = after_key.find('"')?;
+    let after_first_quote = &after_key[first_quote_index + 1..];
+    let second_quote_index = after_first_quote.find('"')?;
+    let tag_name = &after_first_quote[..second_quote_index];
+
+    if tag_name.trim().is_empty() {
+        None
+    } else {
+        Some(tag_name.to_string())
+    }
+}
+
 fn run_update() {
+    println!("{UPDATE_CHECKING}");
+    let latest_version = fetch_latest_version();
+    let current_version = env!("CARGO_PKG_VERSION");
+
+    match latest_version {
+        Some(latest_version) => {
+            let normalized_latest_version =
+                latest_version.trim().trim_start_matches('v').to_string();
+            let normalized_current_version = current_version.trim().to_string();
+
+            if normalized_latest_version == normalized_current_version {
+                println!("{UPDATE_UP_TO_DATE}");
+                return;
+            }
+        }
+        None => {
+            println!("{UPDATE_CHECK_FAILED}");
+        }
+    }
+
     println!("{UPDATE_STARTING}");
 
     let result = Command::new("sh")

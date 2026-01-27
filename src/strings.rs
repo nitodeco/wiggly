@@ -37,7 +37,11 @@ pub const UI_TIME_REMAINING_LABEL: &str = "Time remaining:";
 
 pub const INSTALL_SCRIPT_URL: &str =
     "https://raw.githubusercontent.com/nitodeco/wiggly/main/install.sh";
+pub const LATEST_RELEASE_URL: &str = "https://api.github.com/repos/nitodeco/wiggly/releases/latest";
+pub const UPDATE_CHECKING: &str = "Checking for updates...";
 pub const UPDATE_STARTING: &str = "Updating wiggly...";
+pub const UPDATE_UP_TO_DATE: &str = "wiggly is already up to date.";
+pub const UPDATE_CHECK_FAILED: &str = "Update check failed, continuing update...";
 pub const UPDATE_COMPLETE: &str = "Update complete!";
 pub const UPDATE_FAILED: &str = "Update failed";
 
