@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.2.0](https://github.com/nitodeco/wiggly/compare/f37f485997c5da8ff879eb01058065b82f89b14f..1.2.0) - 2026-01-27
+#### Features
+- add timeout flag + display - ([f37f485](https://github.com/nitodeco/wiggly/commit/f37f485997c5da8ff879eb01058065b82f89b14f)) - nitodeco
+
+- - -
+
 ## [1.1.0](https://github.com/nitodeco/wiggly/compare/9cdb860b62702f8ffe318c701196c988c199ed06..1.1.0) - 2026-01-24
 #### Features
 - add windows support - ([9cdb860](https://github.com/nitodeco/wiggly/commit/9cdb860b62702f8ffe318c701196c988c199ed06)) - nitodeco
