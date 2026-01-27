@@ -17,14 +17,21 @@ irm https://raw.githubusercontent.com/nitodeco/wiggly/main/install.ps1 | iex
 ## Usage
 
 ```bash
-wiggly [OPTIONS]
+wiggly [OPTIONS] [COMMAND]
 ```
 
 | Option | Default | Description |
 |--------|---------|-------------|
 | `-r, --radius <VALUE>` | `75` | Radius of the wiggle movement in pixels |
+| `-t, --timeout <DURATION>` | `none` | Auto-exit after duration (e.g., `30s`, `5m`, `1h`) |
+| `-v, -V, --version` | | Print version information |
 
-Press `q` to quit, or move your mouse manually to exit.
+| Command | Description |
+|---------|-------------|
+| `update` | Update wiggly to the latest version |
+| `uninstall` | Remove wiggly from your system |
+
+Press `q` to quit, or move your mouse manually to exit. When `--timeout` is set, wiggly auto-exits and shows a time remaining indicator.
 
 ## Alternative Installation
 

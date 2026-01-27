@@ -1,4 +1,5 @@
 pub const CLI_ABOUT: &str = "Prevent screen savers by wiggling your mouse";
+pub const CLI_TIMEOUT_HELP: &str = "Auto-exit after duration (e.g., 30s, 5m, 1h)";
 
 pub const ERROR_PERMISSION_DENIED: &str = "Permission denied";
 pub const ERROR_PERMISSION_DENIED_TITLE: &str = "Error: Permission Denied";
@@ -32,6 +33,7 @@ pub const ERROR_PERMISSION_DENIED_INSTRUCTIONS: &[&str] = &[];
 pub const UI_TITLE: &str = "✿ wiggly ✿";
 pub const UI_QUIT_INSTRUCTION: &str = "Press 'q' to quit";
 pub const UI_STATUS_WIGGLING: &str = "Wiggling your mouse...";
+pub const UI_TIME_REMAINING_LABEL: &str = "Time remaining:";
 
 pub const INSTALL_SCRIPT_URL: &str =
     "https://raw.githubusercontent.com/nitodeco/wiggly/main/install.sh";

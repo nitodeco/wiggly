@@ -1,13 +1,15 @@
 use std::process::Command;
+use std::time::Duration;
 
 use clap::{Parser, Subcommand};
 
 use wiggly::app;
 use wiggly::mouse::MouseError;
 use wiggly::strings::{
-    CLI_ABOUT, ERROR_PERMISSION_DENIED_DESCRIPTION, ERROR_PERMISSION_DENIED_INSTRUCTIONS,
-    ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL, UNINSTALL_COMPLETE, UNINSTALL_FAILED,
-    UNINSTALL_NOT_FOUND, UNINSTALL_STARTING, UPDATE_COMPLETE, UPDATE_FAILED, UPDATE_STARTING,
+    CLI_ABOUT, CLI_TIMEOUT_HELP, ERROR_PERMISSION_DENIED_DESCRIPTION,
+    ERROR_PERMISSION_DENIED_INSTRUCTIONS, ERROR_PERMISSION_DENIED_TITLE, INSTALL_SCRIPT_URL,
+    UNINSTALL_COMPLETE, UNINSTALL_FAILED, UNINSTALL_NOT_FOUND, UNINSTALL_STARTING, UPDATE_COMPLETE,
+    UPDATE_FAILED, UPDATE_STARTING,
 };
 
 #[derive(Subcommand)]
@@ -20,13 +22,54 @@ enum Commands {
 
 #[derive(Parser)]
 #[command(name = "wiggly")]
-#[command(version, about = CLI_ABOUT)]
+#[command(version, about = CLI_ABOUT, disable_version_flag = true)]
 struct Args {
+    #[arg(
+        short = 'v',
+        short_alias = 'V',
+        long = "version",
+        alias = "Version",
+        action = clap::ArgAction::Version
+    )]
+    version: Option<bool>,
     #[arg(short, long, default_value_t = 75)]
     radius: i32,
 
+    #[arg(short, long, value_parser = parse_duration, help = CLI_TIMEOUT_HELP)]
+    timeout: Option<Duration>,
+
     #[command(subcommand)]
     command: Option<Commands>,
+}
+
+fn parse_duration(input: &str) -> Result<Duration, String> {
+    let normalized_input = input.trim().to_lowercase();
+
+    if let Some(hours_text) = normalized_input.strip_suffix('h') {
+        let hours_value: u64 = hours_text
+            .parse()
+            .map_err(|_| "Invalid number of hours".to_string())?;
+        return Ok(Duration::from_secs(hours_value.saturating_mul(3600)));
+    }
+
+    if let Some(minutes_text) = normalized_input.strip_suffix('m') {
+        let minutes_value: u64 = minutes_text
+            .parse()
+            .map_err(|_| "Invalid number of minutes".to_string())?;
+        return Ok(Duration::from_secs(minutes_value.saturating_mul(60)));
+    }
+
+    if let Some(seconds_text) = normalized_input.strip_suffix('s') {
+        let seconds_value: u64 = seconds_text
+            .parse()
+            .map_err(|_| "Invalid number of seconds".to_string())?;
+        return Ok(Duration::from_secs(seconds_value));
+    }
+
+    let seconds_value: u64 = normalized_input
+        .parse()
+        .map_err(|_| "Invalid duration format".to_string())?;
+    Ok(Duration::from_secs(seconds_value))
 }
 
 fn print_permission_error() {
@@ -107,8 +150,8 @@ fn run_uninstall() {
     }
 }
 
-fn run_wiggle(radius: i32) {
-    let mut app = match app::App::new(radius) {
+fn run_wiggle(radius: i32, timeout: Option<Duration>) {
+    let mut app = match app::App::new(radius, timeout) {
         Ok(app) => app,
         Err(err) => {
             print_error(err);
@@ -138,6 +181,6 @@ fn main() {
     match args.command {
         Some(Commands::Update) => run_update(),
         Some(Commands::Uninstall) => run_uninstall(),
-        None => run_wiggle(args.radius),
+        None => run_wiggle(args.radius, args.timeout),
     }
 }
