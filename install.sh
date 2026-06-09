@@ -112,7 +112,7 @@ register_macos_shortcut() {
         return
     fi
 
-    shortcut_name="Start Wiggly"
+    shortcut_name="wiggly"
 
     if ! command -v shortcuts >/dev/null 2>&1; then
         echo "macOS Shortcuts CLI not found; skipping shortcut setup."
@@ -177,7 +177,7 @@ APPLESCRIPT
     <key>WFWorkflowMinimumClientVersionString</key>
     <string>900</string>
     <key>WFWorkflowName</key>
-    <string>Start Wiggly</string>
+    <string>wiggly</string>
     <key>WFWorkflowOutputContentItemClasses</key>
     <array/>
     <key>WFWorkflowTypes</key>

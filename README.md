@@ -61,7 +61,7 @@ Requires Accessibility permissions. On first run, grant permission in:
 
 Add your terminal app, then restart the terminal.
 
-The installer opens a signed **Start Wiggly** shortcut import automatically on macOS. Click **Add Shortcut**, then add your preferred keyboard shortcut from the shortcut details to start Wiggly from anywhere.
+The installer opens a signed **wiggly** shortcut import automatically on macOS. Click **Add Shortcut**, then add your preferred keyboard shortcut from the shortcut details to start Wiggly from anywhere.
 
 ### Linux
 
