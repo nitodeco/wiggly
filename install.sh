@@ -105,6 +105,101 @@ configure_path() {
     echo "Run 'source ${config_file}' or restart your shell to use wiggly"
 }
 
+register_macos_shortcut() {
+    local shortcut_name unsigned_shortcut signed_shortcut
+
+    if [[ "$(uname -s)" != "Darwin" ]]; then
+        return
+    fi
+
+    shortcut_name="Start Wiggly"
+
+    if ! command -v shortcuts >/dev/null 2>&1; then
+        echo "macOS Shortcuts CLI not found; skipping shortcut setup."
+        return
+    fi
+
+    if ! command -v plutil >/dev/null 2>&1; then
+        echo "macOS plutil not found; skipping shortcut setup."
+        return
+    fi
+
+    if shortcuts list 2>/dev/null | grep -Fxq "${shortcut_name}"; then
+        echo "macOS shortcut '${shortcut_name}' is already installed."
+        return
+    fi
+
+    unsigned_shortcut="${TEMP_DIR}/${shortcut_name}.shortcut"
+    signed_shortcut="${TEMP_DIR}/${shortcut_name} Signed.shortcut"
+
+    cat > "${unsigned_shortcut}" <<'SHORTCUT_PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>WFWorkflowActions</key>
+    <array>
+        <dict>
+            <key>WFWorkflowActionIdentifier</key>
+            <string>is.workflow.actions.runshellscript</string>
+            <key>WFWorkflowActionParameters</key>
+            <dict>
+                <key>WFPassInput</key>
+                <false/>
+                <key>WFScript</key>
+                <string><![CDATA[binary_path="${HOME}/.local/bin/wiggly"
+escaped_binary_path=$(printf "%q" "${binary_path}")
+osascript <<APPLESCRIPT
+tell application "Terminal"
+    activate
+    do script "${escaped_binary_path}"
+end tell
+APPLESCRIPT
+]]></string>
+                <key>WFShell</key>
+                <string>/bin/bash</string>
+            </dict>
+        </dict>
+    </array>
+    <key>WFWorkflowClientVersion</key>
+    <string>2600.0.5</string>
+    <key>WFWorkflowIcon</key>
+    <dict>
+        <key>WFWorkflowIconGlyphNumber</key>
+        <integer>61440</integer>
+        <key>WFWorkflowIconStartColor</key>
+        <integer>4251333119</integer>
+    </dict>
+    <key>WFWorkflowInputContentItemClasses</key>
+    <array/>
+    <key>WFWorkflowMinimumClientVersion</key>
+    <integer>900</integer>
+    <key>WFWorkflowMinimumClientVersionString</key>
+    <string>900</string>
+    <key>WFWorkflowName</key>
+    <string>Start Wiggly</string>
+    <key>WFWorkflowOutputContentItemClasses</key>
+    <array/>
+    <key>WFWorkflowTypes</key>
+    <array>
+        <string>MenuBar</string>
+        <string>QuickActions</string>
+    </array>
+</dict>
+</plist>
+SHORTCUT_PLIST
+
+    plutil -convert binary1 "${unsigned_shortcut}"
+
+    if shortcuts sign --mode anyone --input "${unsigned_shortcut}" --output "${signed_shortcut}" >/dev/null 2>&1; then
+        open "${signed_shortcut}"
+        echo "Opened the '${shortcut_name}' shortcut import."
+        echo "Click 'Add Shortcut', then add a keyboard shortcut in the shortcut details."
+    else
+        echo "Failed to sign the macOS shortcut; skipping shortcut setup."
+    fi
+}
+
 main() {
     local target version download_url
 
@@ -141,6 +236,8 @@ main() {
     if [[ ":${PATH}:" != *":${INSTALL_DIR}:"* ]]; then
         configure_path
     fi
+
+    register_macos_shortcut
 
     echo ""
     echo "wiggly ${version} installed successfully!"
