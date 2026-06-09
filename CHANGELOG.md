@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.3.0](https://github.com/nitodeco/wiggly/compare/42d9df2008eacdb7fd049783b015bf53a863f932..1.3.0) - 2026-06-09
+#### Features
+- rename macos shortcut to wiggly - ([d532700](https://github.com/nitodeco/wiggly/commit/d53270028a3919e15f983672e2657736ecb40d26)) - Cursor Agent, Nico
+- add macos shortcut installer - ([42d9df2](https://github.com/nitodeco/wiggly/commit/42d9df2008eacdb7fd049783b015bf53a863f932)) - Cursor Agent, Nico
+#### Tests
+- update split layout tests - ([4e3d9da](https://github.com/nitodeco/wiggly/commit/4e3d9da311deb08c1e0329a3f58ec6a0843c91d1)) - Cursor Agent, Nico
+
+- - -
+
 ## [1.2.1](https://github.com/nitodeco/wiggly/compare/760df7dd38ab41ff9b3c0196fb324a766486b3c6..1.2.1) - 2026-01-27
 #### Bug Fixes
 - auto update only if newer than current is available - ([760df7d](https://github.com/nitodeco/wiggly/commit/760df7dd38ab41ff9b3c0196fb324a766486b3c6)) - nitodeco
